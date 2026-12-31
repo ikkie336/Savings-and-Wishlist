@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starry Savings Jar & Wishlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;700&family=Courier+Prime&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAF7F0;--paper:#FFFDF8;--card:#fff;--primary:#4A443F;--gold:#D4A843;--gold-soft:#FDF5DC;--star-blue:#9DBAD5;--star-blue-soft:#EEF4FA;--blush:#E7B8C4;--blush-soft:#FDF0F3;--sage:#9AB093;--text:#36312D;--muted:#847B73;--border:#E6DDD0;--danger:#C75050}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Quicksand',sans-serif;background-color:var(--bg);background-image:radial-gradient(#E3D4A8 1px,transparent 1px),radial-gradient(#C8D8E8 1px,transparent 1px);background-size:36px 36px;background-position:0 0,18px 18px;color:var(--text);padding:14px;display:flex;justify-content:center;min-height:100vh}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+.mono{font-family:'Courier Prime',monospace}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.2) rotate(12deg)}}
+@keyframes floatSparkle{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
+@keyframes waveFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.sparkle{display:inline-block;color:var(--gold);animation:twinkle 2.4s ease-in-out infinite}
+.sparkle.delay-1{animation-delay:.7s}.sparkle.delay-2{animation-delay:1.4s}
+.app-shell{width:100%;max-width:840px;background:var(--paper);border:2px solid var(--border);border-radius:24px;padding:18px;box-shadow:0 10px 28px rgba(74,68,63,.08)}
+.top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1.5px dashed var(--border)}
+.brand-title{font-size:26px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:6px}
+.brand-sub{font-size:12px;color:var(--muted);font-weight:600}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.year-pill{display:flex;align-items:center;gap:6px;background:var(--gold-soft);border:1.5px solid #E8D59E;padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
+.year-pill button{background:none;border:none;font-weight:700;font-size:15px;cursor:pointer;color:var(--primary);padding:0 3px}
+.clear-btn{background:#FDF1F0;color:var(--danger);border:1px solid #E5B9B5;padding:6px 10px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer}
+.pockets-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:16px}
+.pocket-tab{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;font-family:'Quicksand',sans-serif}
+.pocket-tab.active{background:var(--gold-soft);border-color:var(--gold);box-shadow:0 3px 8px rgba(212,168,67,.18)}
+.add-pocket-btn{background:var(--star-blue-soft);border:1.5px dashed var(--star-blue);color:#3E5A75;border-radius:14px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.planner-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:20px}
+@media(max-width:680px){.planner-grid{grid-template-columns:1fr}}
+.panel-card{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.panel-title{font-size:20px;font-weight:700;color:var(--primary)}
+.del-pocket-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:3px 8px;font-size:11px;color:var(--muted);cursor:pointer}
+.goal-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+@media(max-width:440px){.goal-controls{grid-template-columns:1fr}}
+.control-box{background:#FAF8F4;border:1px solid var(--border);border-radius:12px;padding:8px 10px}
+.control-label{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+.period-row{display:flex;gap:4px}
+.period-select{width:100%;border:1px solid var(--border);border-radius:8px;padding:4px 6px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:12px;background:#fff;outline:none}
+.goal-input-wrap{display:flex;align-items:center;gap:4px}
+.goal-input{width:100%;border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:13px;outline:none}
+.jar-overview-split{display:grid;grid-template-columns:175px 1fr;gap:14px;align-items:center;margin-bottom:14px}
+@media(max-width:460px){.jar-overview-split{grid-template-columns:1fr}}
+.jar-stage{display:flex;flex-direction:column;align-items:center;padding:6px 0}
+.jar-lid{width:84px;height:16px;background:linear-gradient(180deg,#E8D5A7,#CFAF6B);border:2px solid #7C6A46;border-radius:6px;z-index:4}
+.jar-neck{width:74px;height:10px;background:rgba(255,255,255,.75);border-left:2.5px solid #8A8178;border-right:2.5px solid #8A8178;z-index:3}
+.jar-body{width:134px;height:172px;border:2.5px solid #8A8178;border-radius:22px 22px 28px 28px;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(242,247,252,.55));position:relative;overflow:hidden}
+.jar-body::after{content:"";position:absolute;top:12px;left:10px;width:10px;height:135px;background:rgba(255,255,255,.65);border-radius:99px;z-index:5;pointer-events:none}
+.jar-ticks{position:absolute;right:10px;top:18px;bottom:18px;display:flex;flex-direction:column;justify-content:space-between;z-index:4;pointer-events:none}
+.tick-line{font-size:8.5px;font-weight:700;color:#7A7269;display:flex;align-items:center;gap:3px}
+.tick-line::before{content:"";width:8px;height:1.5px;background:#8A8178}
+.jar-liquid{position:absolute;bottom:0;left:0;right:0;height:0%;background:linear-gradient(180deg,#F9E39E,#ECC36B);transition:height .85s cubic-bezier(.22,1,.36,1);z-index:2}
+.jar-wave{position:absolute;top:-10px;left:0;width:200%;height:14px;background:radial-gradient(circle at 12px 12px,transparent 10px,#F9E39E 11px);background-size:24px 14px;animation:waveFlow 3.2s linear infinite}
+.jar-stars-inside{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;text-shadow:0 0 6px rgba(212,168,67,.9);animation:floatSparkle 2.5s ease-in-out infinite;pointer-events:none}
+.jar-pct-pill{margin-top:8px;background:var(--gold-soft);border:1.5px solid var(--gold);border-radius:99px;padding:2px 12px;font-size:12px;font-weight:700;color:var(--primary)}
+.overview-stack{display:flex;flex-direction:column;gap:8px}
+.stat-card{background:#FAF8F4;border:1px solid var(--border);border-radius:12px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stat-name{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.stat-num{font-size:14.5px;font-weight:700;color:var(--primary);text-align:right}
+.stat-num.highlight{color:#9C731C}
+.jar-action-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-deposit{background:var(--gold-soft);border:1.5px solid var(--gold);color:#5E4510;border-radius:12px;padding:9px 12px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:13px;cursor:pointer}
+.btn-withdraw{background:var(--blush-soft);border:1.5px solid var(--blush);color:#7D3648;border-radius:12px;padding:9px 12px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:13px;cursor:pointer}
+.receipt-paper{background:#FFFDF9;border-left:1.5px solid var(--border);border-right:1.5px solid var(--border);padding:16px 14px;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.05);display:flex;flex-direction:column;justify-content:space-between}
+.receipt-paper::before,.receipt-paper::after{content:"";position:absolute;left:-1.5px;right:-1.5px;height:8px;background-size:16px 8px}
+.receipt-paper::before{top:-8px;background-image:linear-gradient(135deg,transparent 50%,#FFFDF9 50%),linear-gradient(225deg,transparent 50%,#FFFDF9 50%)}
+.receipt-paper::after{bottom:-8px;background-image:linear-gradient(45deg,transparent 50%,#FFFDF9 50%),linear-gradient(-45deg,transparent 50%,#FFFDF9 50%)}
+.receipt-header{text-align:center;border-bottom:1.5px dashed #C8BFB3;padding-bottom:8px;margin-bottom:10px}
+.receipt-title{font-size:17px;font-weight:700;letter-spacing:2px;color:var(--primary)}
+.receipt-list{max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.receipt-row{border-bottom:1px dotted #DDD5C9;padding-bottom:6px;font-size:12px}
+.receipt-row-top{display:flex;justify-content:space-between;font-weight:700;gap:8px}
+.amt-in{color:#3D7A47}.amt-out{color:var(--danger)}
+.receipt-reason{font-size:11px;color:#7D3648;background:var(--blush-soft);padding:2px 6px;border-radius:5px;margin-top:3px;display:inline-block}
+.receipt-footer{border-top:1.5px dashed #C8BFB3;padding-top:8px;margin-top:10px;text-align:center;font-size:11px;color:var(--muted)}
+.barcode{height:18px;width:110px;margin:6px auto 2px;background:repeating-linear-gradient(to right,#4A443F 0,#4A443F 2px,transparent 2px,transparent 4px,#4A443F 4px,#4A443F 5px,transparent 5px,transparent 8px);opacity:.75}
+.wishlist-section{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:16px}
+.wish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-top:12px}
+.wish-card{background:#FAF8F4;border:1.5px solid var(--border);border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+.wish-card.bought{opacity:.72;background:#F1F6F0;border-color:var(--sage)}
+.wish-img-box{width:100%;aspect-ratio:4/3;background:#fff;border:1px dashed var(--border);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:8px;color:var(--muted);font-size:12px}
+.wish-img-box img{width:100%;height:100%;object-fit:cover}
+.wish-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;display:inline-block;margin-bottom:4px}
+.tag-need{background:#E6F2E8;color:#366940}.tag-want{background:var(--gold-soft);color:#8C6614}.tag-cool{background:var(--star-blue-soft);color:#3B5B78}
+.wish-name{font-weight:700;font-size:14px;margin-bottom:2px}
+.wish-price{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.wish-actions{display:flex;gap:6px;align-items:center}
+.redeem-btn{flex:1;background:var(--sage);color:#fff;border:none;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer}
+.redeem-btn:disabled{background:#D8D2C9;cursor:not-allowed}
+.del-wish-btn{background:#fff;border:1px solid var(--border);border-radius:8px;padding:4px 7px;font-size:11px;cursor:pointer;color:var(--muted)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(45,40,35,.42);align-items:center;justify-content:center;padding:16px;z-index:60}
+.modal-box{background:var(--paper);border:2px solid var(--gold);border-radius:18px;padding:18px;width:100%;max-width:380px}
+.form-group{margin-bottom:11px}
+.form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.form-input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;font-family:'Quicksand',sans-serif;font-size:13px;outline:none;background:#fff}
+.quick-k-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.k-chip{background:var(--gold-soft);border:1px solid #E2CD96;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.ghost-btn{background:#EFECE6;border:none;padding:7px 14px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<div class="top-bar">
+<div>
+<div class="brand-title serif"><span class="sparkle">✦</span> Starry Savings Jar <span class="sparkle delay-1">✧</span></div>
+<div class="brand-sub">Little savings every day, shining bright in <span id="headerYearText">2027</span></div>
+</div>
+<div class="top-actions">
+<div class="year-pill">
+<button onclick="changeGlobalYear(-1)">‹</button>
+<span id="globalYearDisplay">2027</span>
+<button onclick="changeGlobalYear(1)">›</button>
+</div>
+<button class="clear-btn" onclick="clearCurrentPocket()">Clear Pocket</button>
+<button class="clear-btn" onclick="clearAllStorage()">Reset All</button>
+</div></div>
+
+<div class="pockets-bar" id="pocketsBar"></div>
+
+<div class="planner-grid">
+<div class="panel-card">
+<div class="panel-head">
+<div class="panel-title serif"><span class="sparkle delay-2">⋆</span> <span id="activePocketTitle">Wishlist Fund</span></div>
+<button class="del-pocket-btn" id="deletePocketBtn" onclick="deleteActivePocket()">Delete Pocket</button>
+</div>
+<div class="goal-controls">
+<div class="control-box">
+<span class="control-label">Target Period</span>
+<div class="period-row">
+<select class="period-select" id="periodTypeSelect" onchange="updatePocketMeta()">
+<option value="Monthly">Monthly</option><option value="Yearly">Yearly</option>
+</select>
+<select class="period-select" id="periodMonthSelect" onchange="updatePocketMeta()">
+<option value="January">Jan</option><option value="February">Feb</option><option value="March">Mar</option><option value="April">Apr</option><option value="May">May</option><option value="June">Jun</option><option value="July">Jul</option><option value="August">Aug</option><option value="September">Sep</option><option value="October">Oct</option><option value="November">Nov</option><option value="December">Dec</option>
+</select>
+</div></div>
+<div class="control-box">
+<span class="control-label">Goal Amount (Rupiah)</span>
+<div class="goal-input-wrap">
+<span style="font-size:12px;font-weight:700;color:var(--muted)">Rp</span>
+<input type="number" class="goal-input" id="goalAmountInput" placeholder="e.g. 500000" min="0" step="1000" oninput="updateGoalAmount()">
+</div></div>
+</div>
+
+<div class="jar-overview-split">
+<div class="jar-stage">
+<div class="jar-lid"></div><div class="jar-neck"></div>
+<div class="jar-body">
+<div class="jar-ticks">
+<span class="tick-line">100%</span><span class="tick-line">80%</span><span class="tick-line">60%</span><span class="tick-line">40%</span><span class="tick-line">20%</span>
+</div>
+<div class="jar-liquid" id="jarLiquid">
+<div class="jar-wave"></div>
+<div class="jar-stars-inside">✦ ⋆ ✧</div>
+</div></div>
+<div class="jar-pct-pill" id="jarPctLabel">0% Filled</div>
+</div>
+<div class="overview-stack">
+<div class="stat-card"><span class="stat-name">Total Goal</span><span class="stat-num" id="statTotalGoal">Rp 0</span></div>
+<div class="stat-card"><span class="stat-name">Amount Saved</span><span class="stat-num highlight" id="statAmountSaved">Rp 0</span></div>
+<div class="stat-card"><span class="stat-name">Amount Left</span><span class="stat-num" id="statAmountLeft">Rp 0</span></div>
+<div class="stat-card"><span class="stat-name">Achievement</span><span class="stat-num highlight" id="statPct">0%</span></div>
+</div></div>
+
+<div class="jar-action-btns">
+<button class="btn-deposit" onclick="openTxModal('deposit')">✦ + Deposit</button>
+<button class="btn-withdraw" onclick="openTxModal('withdraw')">✧ - Withdraw</button>
+</div>
+</div>
+
+<div class="receipt-paper mono">
+<div>
+<div class="receipt-header">
+<div class="receipt-title">SAVINGS RECEIPT</div>
+<div style="font-size:11px;color:var(--muted)" id="receiptSubInfo">Wishlist Fund • 2027</div>
+</div>
+<div class="receipt-list" id="receiptList"></div>
+</div>
+<div class="receipt-footer">
+<div>✦ EVERY COIN COUNTS ✦</div>
+<div class="barcode"></div>
+<div id="receiptFooterTotal">BALANCE: Rp 0</div>
+</div>
+</div>
+</div>
+
+<div class="wishlist-section">
+<div class="panel-head">
+<div>
+<div class="panel-title serif"><span class="sparkle">✧</span> <span id="wishYearTitle">2027</span>+ Wishlist Board</div>
+<div class="brand-sub">Redeem items automatically using your <strong>Wishlist Fund</strong> balance</div>
+</div>
+<button class="btn-deposit" onclick="openWishModal()">+ Add Wishlist</button>
+</div>
+<div class="wish-grid" id="wishGrid"></div>
+</div>
+</div>
+
+<div class="modal-bg" id="txModal"><div class="modal-box">
+<div class="panel-title serif" style="margin-bottom:10px" id="txModalTitle">Deposit Savings</div>
+<div class="form-group"><label>Date</label><input type="date" class="form-input" id="txDateInput"></div>
+<div class="form-group">
+<label>Amount (in Rupiah — e.g. 50000 for 50k)</label>
+<input type="number" class="form-input" id="txAmountInput" placeholder="50000" min="1" step="1000">
+<div class="quick-k-row">
+<button type="button" class="k-chip" onclick="setQuickAmount(10000)">+10k</button>
+<button type="button" class="k-chip" onclick="setQuickAmount(20000)">+20k</button>
+<button type="button" class="k-chip" onclick="setQuickAmount(50000)">+50k</button>
+<button type="button" class="k-chip" onclick="setQuickAmount(100000)">+100k</button>
+<button type="button" class="k-chip" onclick="setQuickAmount(500000)">+500k</button>
+</div></div>
+<div class="form-group" id="withdrawReasonGroup" style="display:none">
+<label>Reason for Withdrawal (Required)</label>
+<input type="text" class="form-input" id="txReasonInput" placeholder="e.g., Medical checkup, Urgent book purchase...">
+</div>
+<div class="modal-footer">
+<button class="ghost-btn" onclick="closeModal('txModal')">Cancel</button>
+<button class="btn-deposit" onclick="confirmTransaction()">Confirm</button>
+</div></div></div>
+
+<div class="modal-bg" id="pocketModal"><div class="modal-box">
+<div class="panel-title serif" style="margin-bottom:10px">Create New Savings Pocket</div>
+<div class="form-group"><label>Pocket Name</label>
+<input type="text" class="form-input" id="newPocketName" placeholder="e.g., Japan Trip 2027, Gadget Fund..."></div>
+<div class="form-group"><label>Target Period Type</label>
+<select class="form-input" id="newPocketPeriod">
+<option value="Monthly">Monthly Goal</option><option value="Yearly">Yearly Goal</option>
+</select></div>
+<div class="form-group"><label>Goal Amount (Rp)</label>
+<input type="number" class="form-input" id="newPocketGoal" placeholder="0" min="0" step="1000"></div>
+<div class="modal-footer">
+<button class="ghost-btn" onclick="closeModal('pocketModal')">Cancel</button>
+<button class="btn-deposit" onclick="createNewPocket()">Create Pocket</button>
+</div></div></div>
+
+<div class="modal-bg" id="wishModal"><div class="modal-box">
+<div class="panel-title serif" style="margin-bottom:10px">Add New Wishlist Item</div>
+<div class="form-group"><label>Item Photo (from gallery)</label>
+<input type="file" class="form-input" id="wishImageInput" accept="image/*"></div>
+<div class="form-group"><label>Item Name</label>
+<input type="text" class="form-input" id="wishNameInput" placeholder="e.g., Stationery Set, Wireless Headphones..."></div>
+<div class="form-group"><label>Target Price (Rp)</label>
+<input type="number" class="form-input" id="wishPriceInput" placeholder="150000" min="0" step="1000"></div>
+<div class="form-group"><label>Priority Tag</label>
+<select class="form-input" id="wishTagInput">
+<option value="Need">Need</option>
+<option value="Want">Want</option>
+<option value="Cooling-Off">Cooling-Off (Wait 7 Days)</option>
+</select></div>
+<div class="modal-footer">
+<button class="ghost-btn" onclick="closeModal('wishModal')">Cancel</button>
+<button class="btn-deposit" onclick="saveWishlistItem()">Add to Wishlist</button>
+</div></div></div>
+<script>
+function createEmptyDefaultState(){
+return{year:2027,activePocketId:'p-wishlist',pockets:[
+{id:'p-wishlist',name:'Wishlist Fund',icon:'🎁',periodType:'Monthly',periodMonth:'January',goal:0,transactions:[]},
+{id:'p-future',name:'Future Fund',icon:'🌟',periodType:'Yearly',periodMonth:'January',goal:0,transactions:[]},
+{id:'p-emergency',name:'Emergency Fund',icon:'🛡️',periodType:'Yearly',periodMonth:'January',goal:0,transactions:[]}],
+wishlist:[]};}
+let state=JSON.parse(localStorage.getItem('starry_savings_jar_2027_v1'))||createEmptyDefaultState();
+let currentTxMode='deposit';
+function saveState(){localStorage.setItem('starry_savings_jar_2027_v1',JSON.stringify(state));}
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function formatRupiah(num){
+const val=Math.max(0,Number(num)||0);
+if(val>=1000000){
+const jt=val/1000000;
+const clean=Number.isInteger(jt)?jt:jt.toFixed(2).replace(/\.?0+$/,'');
+return `Rp ${val.toLocaleString('id-ID')} (${clean}jt)`;}
+if(val>=1000){
+const k=val/1000;
+const clean=Number.isInteger(k)?k:k.toFixed(1).replace(/\.0$/,'');
+return `Rp ${val.toLocaleString('id-ID')} (${clean}k)`;}
+return `Rp ${val.toLocaleString('id-ID')}`;}
+function formatShortK(num){
+const val=Number(num)||0;
+if(val>=1000){const k=val/1000;return `Rp ${Number.isInteger(k)?k:k.toFixed(1)}k`;}
+return `Rp ${val}`;}
+function getPocketBalance(p){
+if(!p||!p.transactions)return 0;
+return p.transactions.reduce((acc,tx)=>tx.type==='deposit'?acc+tx.amount:Math.max(0,acc-tx.amount),0);}
+function getActivePocket(){return state.pockets.find(p=>p.id===state.activePocketId)||state.pockets[0];}
+function changeGlobalYear(delta){state.year+=delta;saveState();renderAll();}
+function renderPocketsBar(){
+const bar=document.getElementById('pocketsBar');bar.innerHTML='';
+state.pockets.forEach(p=>{
+const btn=document.createElement('button');
+btn.className='pocket-tab'+(p.id===state.activePocketId?' active':'');
+btn.innerHTML=`<span>${p.icon||'✦'}</span> <span>${escapeHtml(p.name)}</span> <small style="color:var(--muted)">(${formatShortK(getPocketBalance(p))})</small>`;
+btn.onclick=()=>{state.activePocketId=p.id;saveState();renderAll();};
+bar.appendChild(btn);});
+const add=document.createElement('button');
+add.className='add-pocket-btn';add.textContent='+ Add Pocket';
+add.onclick=()=>{
+document.getElementById('newPocketName').value='';
+document.getElementById('newPocketGoal').value='';
+document.getElementById('pocketModal').style.display='flex';};
+bar.appendChild(add);}
+function createNewPocket(){
+const name=document.getElementById('newPocketName').value.trim();
+if(!name){alert('Please enter a pocket name.');return;}
+const p={id:'p-'+Date.now(),name,icon:'✨',
+periodType:document.getElementById('newPocketPeriod').value,
+periodMonth:'January',
+goal:Math.max(0,Number(document.getElementById('newPocketGoal').value)||0),
+transactions:[]};
+state.pockets.push(p);state.activePocketId=p.id;
+saveState();closeModal('pocketModal');renderAll();}
+function deleteActivePocket(){
+if(state.pockets.length<=1){alert('At least one savings pocket must remain.');return;}
+const p=getActivePocket();
+if(!confirm(`Delete "${p.name}" pocket and its history?`))return;
+state.pockets=state.pockets.filter(x=>x.id!==p.id);
+state.activePocketId=state.pockets[0].id;
+saveState();renderAll();}
+function renderJarAndReceipt(){
+const p=getActivePocket();if(!p)return;
+document.getElementById('globalYearDisplay').textContent=state.year;
+document.getElementById('headerYearText').textContent=state.year;
+document.getElementById('wishYearTitle').textContent=state.year;
+document.getElementById('activePocketTitle').textContent=`${p.icon||'✦'} ${p.name}`;
+document.getElementById('deletePocketBtn').style.display=
+['p-wishlist','p-future','p-emergency'].includes(p.id)?'none':'inline-block';
+document.getElementById('periodTypeSelect').value=p.periodType||'Monthly';
+const monthSel=document.getElementById('periodMonthSelect');
+monthSel.value=p.periodMonth||'January';
+monthSel.style.display=p.periodType==='Monthly'?'block':'none';
+const goalInput=document.getElementById('goalAmountInput');
+if(document.activeElement!==goalInput)goalInput.value=p.goal>0?p.goal:'';
+const saved=getPocketBalance(p),goal=Number(p.goal)||0;
+const left=Math.max(0,goal-saved);
+const rawPct=goal>0?saved/goal*100:0;
+const displayPct=Math.round(rawPct*10)/10;
+document.getElementById('jarLiquid').style.height=`${Math.min(100,Math.max(0,rawPct))}%`;
+document.getElementById('jarPctLabel').textContent=`${displayPct}% Filled`;
+document.getElementById('statTotalGoal').textContent=formatRupiah(goal);
+document.getElementById('statAmountSaved').textContent=formatRupiah(saved);
+document.getElementById('statAmountLeft').textContent=formatRupiah(left);
+document.getElementById('statPct').textContent=`${displayPct}%`;
+const period=p.periodType==='Monthly'?`${p.periodMonth} ${state.year}`:`Year ${state.year}`;
+document.getElementById('receiptSubInfo').textContent=`${p.name} • ${period}`;
+document.getElementById('receiptFooterTotal').textContent=`BALANCE: ${formatRupiah(saved)}`;
+const list=document.getElementById('receiptList');list.innerHTML='';
+if(p.transactions.length===0){
+list.innerHTML=`<div style="text-align:center;padding:28px 8px;color:var(--muted);font-size:12px">No transactions yet.<br>Click <strong>+ Deposit</strong> to start filling your jar!</div>`;
+return;}
+[...p.transactions].reverse().forEach(tx=>{
+const isDep=tx.type==='deposit';
+const row=document.createElement('div');row.className='receipt-row';
+row.innerHTML=`
+<div class="receipt-row-top">
+<span>${escapeHtml(tx.date)} • ${isDep?'DEPOSIT':'WITHDRAW'}</span>
+<span class="${isDep?'amt-in':'amt-out'}">${isDep?'+':'-'}${formatShortK(tx.amount)}</span>
+</div>
+${!isDep&&tx.reason?`<div class="receipt-reason">Reason: ${escapeHtml(tx.reason)}</div>`:''}`;
+list.appendChild(row);});}
+function updatePocketMeta(){
+const p=getActivePocket();
+p.periodType=document.getElementById('periodTypeSelect').value;
+p.periodMonth=document.getElementById('periodMonthSelect').value;
+saveState();renderJarAndReceipt();}
+function updateGoalAmount(){
+const p=getActivePocket();
+p.goal=Math.max(0,Number(document.getElementById('goalAmountInput').value)||0);
+saveState();renderJarAndReceipt();}
+function openTxModal(mode){
+currentTxMode=mode;
+const isDep=mode==='deposit';
+document.getElementById('txModalTitle').textContent=isDep?'✦ Deposit to Jar':'✧ Withdraw from Jar';
+document.getElementById('withdrawReasonGroup').style.display=isDep?'none':'block';
+document.getElementById('txAmountInput').value='';
+document.getElementById('txReasonInput').value='';
+document.getElementById('txDateInput').value=`${state.year}-01-01`;
+document.getElementById('txModal').style.display='flex';}
+function setQuickAmount(v){
+const inp=document.getElementById('txAmountInput');
+inp.value=(Number(inp.value)||0)+v;}
+function confirmTransaction(){
+const p=getActivePocket();
+const date=document.getElementById('txDateInput').value||`${state.year}-01-01`;
+const amount=Math.max(0,Number(document.getElementById('txAmountInput').value)||0);
+const reason=document.getElementById('txReasonInput').value.trim();
+if(amount<=0){alert('Please enter a valid Rupiah amount.');return;}
+if(currentTxMode==='withdraw'){
+if(amount>getPocketBalance(p)){alert('Withdrawal amount exceeds current saved balance in this jar.');return;}
+if(!reason){alert('Please enter the reason for withdrawing money.');return;}}
+p.transactions.push({id:Date.now(),type:currentTxMode,date,amount,
+reason:currentTxMode==='withdraw'?reason:''});
+saveState();closeModal('txModal');renderAll();}
+function openWishModal(){
+document.getElementById('wishImageInput').value='';
+document.getElementById('wishNameInput').value='';
+document.getElementById('wishPriceInput').value='';
+document.getElementById('wishTagInput').value='Need';
+document.getElementById('wishModal').style.display='flex';}
+function saveWishlistItem(){
+const name=document.getElementById('wishNameInput').value.trim();
+const price=Math.max(0,Number(document.getElementById('wishPriceInput').value)||0);
+const tag=document.getElementById('wishTagInput').value;
+const file=document.getElementById('wishImageInput').files[0];
+if(!name){alert('Please enter the wishlist item name.');return;}
+const finish=img=>{
+state.wishlist.push({id:Date.now(),name,price,tag,img,bought:false});
+saveState();closeModal('wishModal');renderWishlist();};
+if(!file){finish('');return;}
+const reader=new FileReader();
+reader.onload=ev=>{
+const img=new Image();
+img.onload=()=>{
+const canvas=document.createElement('canvas');
+const scale=Math.min(1,320/Math.max(img.width,img.height));
+canvas.width=img.width*scale;canvas.height=img.height*scale;
+canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+finish(canvas.toDataURL('image/jpeg',0.8));};
+img.src=ev.target.result;};
+reader.readAsDataURL(file);}
+function renderWishlist(){
+const grid=document.getElementById('wishGrid');grid.innerHTML='';
+if(state.wishlist.length===0){
+grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:22px 10px;color:var(--muted);font-size:12.5px">Your ${state.year}+ wishlist is empty. Click <strong>+ Add Wishlist</strong> to add an item!</div>`;
+return;}
+const wishPocket=state.pockets.find(p=>p.id==='p-wishlist')||state.pockets[0];
+const wishBal=getPocketBalance(wishPocket);
+state.wishlist.forEach(item=>{
+const card=document.createElement('div');
+card.className='wish-card'+(item.bought?' bought':'');
+let tagClass='wish-badge tag-want';
+if(item.tag==='Need')tagClass='wish-badge tag-need';
+else if(item.tag==='Cooling-Off')tagClass='wish-badge tag-cool';
+const canRedeem=!item.bought&&wishBal>=item.price&&item.price>0;
+const imgHtml=item.img?`<img src="${item.img}">`:'✨ No Photo';
+const actionHtml=item.bought
+?`<span style="flex:1;font-size:11px;font-weight:700;color:#366940">✓ Redeemed</span>`
+:`<button class="redeem-btn" ${canRedeem?'':'disabled'} onclick="redeemWishlistItem(${item.id})">${canRedeem?'Redeem ✦':'Saving...'}</button>`;
+card.innerHTML=`
+<div>
+<div class="wish-img-box">${imgHtml}</div>
+<span class="${tagClass}">${escapeHtml(item.tag)}</span>
+<div class="wish-name">${escapeHtml(item.name)}</div>
+<div class="wish-price">${formatRupiah(item.price)}</div>
+</div>
+<div class="wish-actions">
+${actionHtml}
+<button class="del-wish-btn" onclick="deleteWishlistItem(${item.id})">✕</button>
+</div>`;
+grid.appendChild(card);});}
+function redeemWishlistItem(id){
+const item=state.wishlist.find(w=>w.id===id);
+const wishPocket=state.pockets.find(p=>p.id==='p-wishlist')||state.pockets[0];
+if(!item||!wishPocket||getPocketBalance(wishPocket)<item.price)return;
+if(!confirm(`Redeem "${item.name}" for ${formatRupiah(item.price)} from ${wishPocket.name}?`))return;
+wishPocket.transactions.push({id:Date.now(),type:'withdraw',
+date:`${state.year}-01-01`,amount:item.price,
+reason:`Redeemed Wishlist: ${item.name}`});
+item.bought=true;saveState();renderAll();}
+function deleteWishlistItem(id){
+state.wishlist=state.wishlist.filter(w=>w.id!==id);
+saveState();renderWishlist();}
+function clearCurrentPocket(){
+const p=getActivePocket();
+if(!confirm(`Clear all transactions and reset goal in "${p.name}"?`))return;
+p.goal=0;p.transactions=[];saveState();renderAll();}
+function clearAllStorage(){
+if(!confirm('Reset ALL pockets, transactions, and wishlist items to empty?'))return;
+state=createEmptyDefaultState();saveState();renderAll();}
+function closeModal(id){document.getElementById(id).style.display='none';}
+function renderAll(){renderPocketsBar();renderJarAndReceipt();renderWishlist();}
+renderAll();
+</script>
+</body>
+</html>
